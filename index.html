@@ -3,89 +3,78 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Zero-Trust Security Simulator — Mərkəzi Maliyyə Data Lake</title>
+  <title>Maliyyə Data Lake — Zero-Trust Kiberhücum Simulyatoru</title>
   <style>
     :root {
-      --bg: #090D16;
-      --card: #111827;
-      --border: #1F2937;
-      --emerald: #10B981;
-      --red: #EF4444;
-      --blue: #3B82F6;
-      --amber: #F59E0B;
-      --text: #F8FAFC;
-      --muted: #94A3B8;
+      --bg: #090D16; --card: #111827; --border: #1F2937;
+      --emerald: #10B981; --red: #EF4444; --blue: #3B82F6; --amber: #F59E0B;
+      --text: #F8FAFC; --muted: #94A3B8;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: 'Segoe UI', system-ui, sans-serif;
       background: radial-gradient(circle at top right, #111C33 0%, var(--bg) 60%);
-      color: var(--text);
-      min-height: 100vh;
-      padding: 20px 28px;
+      color: var(--text); min-height: 100vh; padding: 18px 28px;
     }
-    .topbar {
+    .header {
       display: flex; justify-content: space-between; align-items: center;
-      border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 16px;
+      border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 14px;
     }
-    .brand { display: flex; align-items: center; gap: 14px; }
-    .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 12px var(--emerald); }
-    .dot.danger { background: var(--red); box-shadow: 0 0 14px var(--red); }
-    .dot.blue { background: var(--blue); box-shadow: 0 0 14px var(--blue); }
-    h1 { font-size: 21px; font-weight: 700; }
-    .sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
-    .pill {
+    .header h1 { font-size: 21px; font-weight: 700; }
+    .header p { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .controls { display: flex; gap: 10px; align-items: center; }
+    .play-btn {
+      background: var(--blue); color: #fff; border: none; padding: 8px 16px;
+      border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+    .badge {
       background: rgba(59,130,246,0.16); border: 1px solid var(--blue); color: var(--blue);
-      padding: 6px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
     }
-    .acts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
-    .act-btn {
-      background: var(--card); border: 1.5px solid var(--border); color: var(--text);
-      padding: 12px 14px; border-radius: 12px; cursor: pointer; text-align: left;
+    .stepper { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+    .step-btn {
+      background: var(--card); border: 2px solid var(--border); color: var(--text);
+      padding: 11px 14px; border-radius: 12px; cursor: pointer; text-align: left;
     }
-    .act-btn.active { border-color: var(--emerald); background: rgba(16,185,129,0.14); }
-    .act-btn.active.threat { border-color: var(--red); background: rgba(239,68,68,0.15); }
-    .act-btn.active.auth { border-color: var(--blue); background: rgba(59,130,246,0.15); }
-    .act-tag { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--emerald); }
-    .act-btn.threat .act-tag { color: var(--red); }
-    .act-btn.auth .act-tag { color: var(--blue); }
-    .act-title { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .step-btn.active { border-color: var(--emerald); background: rgba(16,185,129,0.14); }
+    .step-btn.active.red { border-color: var(--red); background: rgba(239,68,68,0.15); }
+    .step-btn.active.blue { border-color: var(--blue); background: rgba(59,130,246,0.15); }
+    .step-btn.active.amber { border-color: var(--amber); background: rgba(245,158,11,0.15); }
+    .step-num { font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--emerald); }
+    .step-btn.red .step-num { color: var(--red); }
+    .step-btn.blue .step-num { color: var(--blue); }
+    .step-btn.amber .step-num { color: var(--amber); }
+    .step-title { font-size: 14px; font-weight: 700; margin-top: 3px; }
 
-    .banner {
-      background: rgba(16,185,129,0.1); border-left: 4px solid var(--emerald);
-      padding: 12px 16px; border-radius: 8px; font-size: 13.5px; margin-bottom: 16px; line-height: 1.5;
+    .story-card {
+      background: var(--card); border-left: 5px solid var(--emerald); border-radius: 10px;
+      padding: 14px 18px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 20px;
     }
-    .banner.threat { background: rgba(239,68,68,0.13); border-left-color: var(--red); }
-    .banner.auth { background: rgba(59,130,246,0.13); border-left-color: var(--blue); }
-
-    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
-    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 15px 18px; }
-    .kpi-lbl { font-size: 12.5px; color: var(--muted); font-weight: 600; }
-    .kpi-val { font-size: 25px; font-weight: 800; margin: 6px 0 4px; color: var(--emerald); }
-    .kpi-val.danger { color: var(--red); }
-    .kpi-val.blue { color: var(--blue); }
-    .kpi-val.amber { color: var(--amber); }
-    .kpi-sub { font-size: 12px; color: var(--muted); }
-
-    .main-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; margin-bottom: 16px; }
-    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
-    .panel-title { font-size: 15px; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; }
-
-    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    th { background: #0B1120; color: var(--muted); padding: 9px 10px; text-align: left; border-bottom: 1px solid var(--border); }
-    td { padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,0.06); font-family: 'Cascadia Code', Consolas, monospace; font-size: 12px; }
-    .bad { color: #FCA5A5; font-weight: 700; background: rgba(239,68,68,0.18); border-radius: 4px; padding: 2px 6px; }
-    .mask { color: #FCD34D; font-weight: 700; background: rgba(245,158,11,0.16); border-radius: 4px; padding: 2px 6px; }
-    .good { color: #6EE7B7; font-weight: 700; }
-
-    .shield-box {
-      background: #0B1120; border: 1px solid var(--border); border-radius: 10px;
-      padding: 12px; margin-bottom: 12px; font-size: 13px; line-height: 1.55;
+    .story-card.red { border-left-color: var(--red); background: rgba(239,68,68,0.1); }
+    .story-card.blue { border-left-color: var(--blue); background: rgba(59,130,246,0.1); }
+    .story-card.amber { border-left-color: var(--amber); background: rgba(245,158,11,0.1); }
+    .story-text h2 { font-size: 16px; margin-bottom: 4px; }
+    .story-text p { font-size: 13.5px; color: #E2E8F0; line-height: 1.5; }
+    .next-btn {
+      background: #05080F; border: 1.5px solid var(--blue); color: var(--blue);
+      padding: 9px 16px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; white-space: nowrap;
     }
-    .log-box {
+
+    .main-layout { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; margin-bottom: 14px; }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 14.5px; font-weight: 700; }
+    canvas { width: 100%; height: 290px; background: #05080F; border-radius: 10px; border: 1px solid var(--border); display: block; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-bottom: 12px; }
+    th { background: #05080F; color: var(--muted); padding: 8px; text-align: left; }
+    td { padding: 8px; border-bottom: 1px solid rgba(255,255,255,0.06); font-family: Consolas, monospace; }
+    .bad { background: rgba(239,68,68,0.2); color: #FCA5A5; padding: 2px 6px; border-radius: 4px; font-weight: 700; }
+    .mask { background: rgba(245,158,11,0.2); color: #FCD34D; padding: 2px 6px; border-radius: 4px; font-weight: 700; }
+    .ok { background: rgba(16,185,129,0.2); color: #6EE7B7; padding: 2px 6px; border-radius: 4px; font-weight: 700; }
+
+    .explain-box {
       background: #05080F; border: 1px solid var(--border); border-radius: 10px;
-      padding: 12px; font-family: 'Cascadia Code', Consolas, monospace; font-size: 12px;
-      line-height: 1.6; height: 195px; overflow-y: auto;
+      padding: 12px 14px; font-size: 13px; line-height: 1.55; color: #CBD5E1;
     }
     .footer {
       display: flex; justify-content: space-between; font-size: 12px; color: var(--muted);
@@ -94,214 +83,195 @@
   </style>
 </head>
 <body>
-  <div class="topbar">
-    <div class="brand">
-      <div id="dot" class="dot"></div>
-      <div>
-        <h1>Zero-Trust Security Simulator — Mərkəzi Maliyyə Data Lake</h1>
-        <div class="sub">Kerberos TGT / JWT • Apache Ranger RBAC & Dynamic Masking • AES-256-GCM Encryption</div>
-      </div>
+  <div class="header">
+    <div>
+      <h1>Mərkəzi Maliyyə Data Lake — Zero-Trust Kiberhücum Simulyatoru</h1>
+      <p>3 Mərhələli Kiberhücuma Qarşı Kerberos/JWT, Apache Ranger və AES-256-GCM Müdafiəsi</p>
     </div>
-    <div style="display:flex; gap:10px;">
-      <span class="pill">ADNSU • Qrup 685.23</span>
-      <span class="pill">Murad Rüstəmov</span>
+    <div class="controls">
+      <button class="play-btn" id="playBtn" onclick="togglePlay()">▶ Hekayəni Avtomatik Oynat</button>
+      <span class="badge">ADNSU • Qrup 685.23 • Murad Rüstəmov</span>
     </div>
   </div>
 
-  <div class="acts">
-    <button class="act-btn threat" id="b1" onclick="setAct(1)">
-      <div class="act-tag">Pərdə 1 • Təhlükə</div>
-      <div class="act-title">3 Mərhələli Kiberhücum</div>
+  <div class="stepper">
+    <button class="step-btn red" id="s1" onclick="setAct(1)">
+      <div class="step-num">1-ci Addım • Təhlükə</div>
+      <div class="step-title">Haker & Daxili Sızma Başlayır</div>
     </button>
-    <button class="act-btn auth" id="b2" onclick="setAct(2)">
-      <div class="act-tag">Pərdə 2 • 1-ci Qalxan</div>
-      <div class="act-title">Kerberos & JWT Autentifikasiya</div>
+    <button class="step-btn blue" id="s2" onclick="setAct(2)">
+      <div class="step-num">2-ci Addım • 1-ci Qalxan</div>
+      <div class="step-title">Kerberos & JWT Bloklaması</div>
     </button>
-    <button class="act-btn" id="b3" onclick="setAct(3)">
-      <div class="act-tag">Pərdə 3 • 2-ci Qalxan</div>
-      <div class="act-title">Apache Ranger RBAC & Masking</div>
+    <button class="step-btn amber" id="s3" onclick="setAct(3)">
+      <div class="step-num">3-cü Addım • 2-ci Qalxan</div>
+      <div class="step-title">Apache Ranger Maskalama</div>
     </button>
-    <button class="act-btn" id="b4" onclick="setAct(4)">
-      <div class="act-tag">Pərdə 4 • 3-cü Qalxan</div>
-      <div class="act-title">AES-256-GCM Şifrələmə</div>
+    <button class="step-btn" id="s4" onclick="setAct(4)">
+      <div class="step-num">4-cü Addım • 3-cü Qalxan</div>
+      <div class="step-title">AES-256-GCM Disk Qorunması</div>
     </button>
   </div>
 
-  <div id="banner" class="banner"></div>
-
-  <div class="kpis">
-    <div class="kpi">
-      <div class="kpi-lbl">Autentifikasiya (Qalxan 1)</div>
-      <div class="kpi-val" id="kAuth">AKTİV</div>
-      <div class="kpi-sub" id="kAuthSub">Kerberos TGT + JWT RS256</div>
+  <div class="story-card" id="storyCard">
+    <div class="story-text">
+      <h2 id="storyTitle"></h2>
+      <p id="storyDesc"></p>
     </div>
-    <div class="kpi">
-      <div class="kpi-lbl">Avtorizasiya (Qalxan 2)</div>
-      <div class="kpi-val" id="kAuthz">RBAC + MASK</div>
-      <div class="kpi-sub" id="kAuthzSub">Apache Ranger siyasəti</div>
-    </div>
-    <div class="kpi">
-      <div class="kpi-lbl">Şifrələmə (Qalxan 3)</div>
-      <div class="kpi-val" id="kEnc">AES-256-GCM</div>
-      <div class="kpi-sub" id="kEncSub">Disk & TLS 1.3 (+3.2% yük)</div>
-    </div>
-    <div class="kpi">
-      <div class="kpi-lbl">Məlumat Sızması Riski</div>
-      <div class="kpi-val" id="kRisk">0.00%</div>
-      <div class="kpi-sub" id="kRiskSub">Zero-Trust tam qoruma</div>
-    </div>
+    <button class="next-btn" onclick="nextAct()">Növbəti Pərdə ▶</button>
   </div>
 
-  <div class="main-grid">
+  <div class="main-layout">
     <div class="panel">
-      <div class="panel-title">
-        <span>Data Lake Cədvəli: Müştəri Maliyyə Məlumatları</span>
-        <span style="font-size:12px; color:var(--muted)" id="tblMode">Qorunan Görünüş</span>
+      <div class="panel-head">
+        <span>Canlı Hücum & Müdafiə Qalxanları Animasiyası</span>
+        <span style="font-size:12px; color:var(--emerald)">Zero-Trust Pipeline</span>
+      </div>
+      <canvas id="secCanvas" width="780" height="290"></canvas>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <span>Müştərinin Data Lake-də Görünüşü</span>
+        <span style="font-size:12px; color:var(--muted)" id="tblMode"></span>
       </div>
       <table>
-        <thead>
-          <tr><th>Müştəri ID</th><th>FİN Kod</th><th>Kart Nömrəsi</th><th>Balans</th><th>Giriş Statusu</th></tr>
-        </thead>
+        <thead><tr><th>İstifadəçi</th><th>FİN Kod</th><th>Kart Nömrəsi</th><th>Status</th></tr></thead>
         <tbody id="tblBody"></tbody>
       </table>
-      <div class="shield-box" style="margin-top:14px;" id="shieldInfo"></div>
-    </div>
-
-    <div class="panel">
-      <div class="panel-title">
-        <span>Real-Time Təhlükəsizlik Audit Jurnalı (SIEM Log)</span>
-        <span style="font-size:12px; color:var(--emerald)" id="siemTag">Canlı Monitor</span>
-      </div>
-      <div class="log-box" id="logBox"></div>
-      <div class="shield-box" style="margin-top:12px; border-color:var(--blue);" id="cryptoPreview"></div>
+      <div class="explain-box" id="explainBox"></div>
     </div>
   </div>
 
   <div class="footer">
-    <span>Azərbaycan Dövlət Neft və Sənaye Universiteti (ADNSU) • Fənn: Böyük Verilənlərin Emalı Texnologiyaları</span>
-    <span>Müəllim: Şirinova Məhbubə • Tələbə: Murad Rüstəmov (685.23)</span>
+    <span>Azərbaycan Dövlət Neft və Sənaye Universiteti (ADNSU) • Böyük Verilənlərin Emalı Texnologiyaları</span>
+    <span>Müəllim: Şirinova Məhbubə • Tələbə: Murad Rüstəmov</span>
   </div>
 
   <script>
+    let currentAct = 1;
+    let autoTimer = null;
+    let atkX = 60;
+
     const ACTS = {
       1: {
-        bannerCls: "banner threat",
-        banner: "<b>Pərdə 1 — Təhlükə Ssenarisi:</b> 12.4 milyon müştərinin FİN kodu, kart nömrəsi və balansı saxlanılan Data Lake-ə 3 istiqamətdən hücum başlayır: kənar haker, səlahiyyətini aşan daxili analitik və fiziki disk oğurluğu!",
-        dot: "dot danger",
-        auth: "QORUMASIZ", authCls: "kpi-val danger", authSub: "Token yoxlanışı aktiv deyil",
-        authz: "AÇIQ GİRİŞ", authCls: "kpi-val danger", authSub: "Hər kəs bütün sütunları görür",
-        enc: "PLAIN TEXT", encCls: "kpi-val danger", encSub: "Diskdə açıq mətnlə saxlanılır",
-        risk: "KRİTİK (98%)", riskCls: "kpi-val danger", riskSub: "12.4M müştəri məlumatı riskdədir",
-        tblMode: "Xam Şifrəsiz Data Lake (Təhlükəli!)",
+        cardCls: "story-card red",
+        title: "Pərdə 1 — Təhlükə: 12.4 Milyon Müştərinin Məlumatı Qorumasızdır!",
+        desc: "Kənar haker saxta tokenlə, daxili işçi icazəsiz sorğu ilə Data Lake-ə girir, üstəlik fiziki disk oğurluğu riski var. Qalxanlar sönülü olduğu üçün FİN kodları və kart nömrələri açıq şəkildə görünür!",
+        tblMode: "Açıq Mətn (Təhlükəli!)",
         rows: [
-          ["AZ-904812", "<span class='bad'>5X9K2M1</span>", "<span class='bad'>4169-7388-1024-4589</span>", "48,250 ₼", "<span class='bad'>SIZMA RİSKİ</span>"],
-          ["AZ-904813", "<span class='bad'>7P2L9R4</span>", "<span class='bad'>5402-1190-8832-9104</span>", "12,900 ₼", "<span class='bad'>SIZMA RİSKİ</span>"],
-          ["AZ-904814", "<span class='bad'>3M8N1V6</span>", "<span class='bad'>4098-5521-3340-7712</span>", "95,400 ₼", "<span class='bad'>SIZMA RİSKİ</span>"]
+          ["Kənar Haker", "<span class='bad'>5X9K2M1</span>", "<span class='bad'>4169-7388-1024-4589</span>", "<span class='bad'>SIZDI!</span>"],
+          ["Guest", "<span class='bad'>7P2L9R4</span>", "<span class='bad'>5402-1190-8832-9104</span>", "<span class='bad'>SIZDI!</span>"]
         ],
-        shield: "<b>Böhran Analizi:</b> Zero-Trust siyasəti olmadıqda həm kənar hücumçu, həm də daxili <code>Guest</code> və ya <code>Analyst</code> hesabları FİN və tam kart nömrələrini oxuya bilir.",
-        crypto: "<b>Disk Vəziyyəti:</b> Parquet/ORC faylları şifrəsizdir. Disk oğurlandıqda bütün məlumatlar saniyələr içində oxunur.",
-        logs: [
-          "<span style='color:#F87171'>[ALERT] Kənar IP-dən (185.22.x.x) saxta JWT ilə sorğu gəldi!</span>",
-          "<span style='color:#F87171'>[ALERT] Daxili 'Data Analyst' SELECT fin, card FROM finance_lake icra etdi</span>",
-          "<span style='color:#FBBF24'>[WARN] Guest hesabı məxfi balans cədvəlinə sorğu göndərdi</span>",
-          "<span style='color:#F87171'>[CRITICAL] Disk blokları şifrəsizdir — Təcili Zero-Trust aktivləşdirin!</span>"
-        ]
+        explain: "<b>Nə baş verir?</b> Animasiyaya baxın: qırmızı hücum paketləri heç bir maneəyə rast gəlmədən birbaşa Maliyyə Data Lake-ə çatır."
       },
       2: {
-        bannerCls: "banner auth",
-        banner: "<b>Pərdə 2 — 1-ci Qalxan (Kerberos TGT & JWT Doğrulama):</b> Kənar hücumçu vaxtı keçmiş və saxta imzalı tokenlə sistemə daxil olmağa çalışır; doğrulama mexanizmi hücumu <b>2.4 ms-də 401 Unauthorized</b> ilə bloklayır!",
-        dot: "dot blue",
-        auth: "BLOKLANDI (401)", authCls: "kpi-val blue", authSub: "Kerberos TGT + JWT doğrulandı",
-        authz: "GÖZLƏMƏDƏ", authCls: "kpi-val amber", authSub: "Yalnız autentifikasiyalı sorğular keçir",
-        enc: "TLS 1.3 AKTİV", encCls: "kpi-val", encSub: "Şəbəkə trafiki şifrəlidir",
-        risk: "AZALDI (35%)", riskCls: "kpi-val amber", riskSub: "Kənar hücum 100% dayandırıldı",
-        tblMode: "Kənar Sorğu Rədd Edildi (401)",
+        cardCls: "story-card blue",
+        title: "Pərdə 2 — 1-ci Qalxan: Kerberos TGT & JWT Kənar Hakeri Bloklayır",
+        desc: "Kənar hücumçu vaxtı keçmiş və saxta imzalı tokenlə sistemə sorğu göndərir. Kerberos və JWT doğrulama qapısı onu 2.4 millisaniyədə tanıyır və '401 Unauthorized' cavabı ilə geri qaytarır!",
+        tblMode: "Kənar Haker Bloklandı",
         rows: [
-          ["Haker IP", "<span class='bad'>401 DENIED</span>", "<span class='bad'>Saxta JWT</span>", "---", "<span class='bad'>BLOKLANDI</span>"],
-          ["Köhnə Token", "<span class='bad'>401 EXPIRED</span>", "<span class='bad'>TGT Vaxtı Bitib</span>", "---", "<span class='bad'>BLOKLANDI</span>"],
-          ["Daxili User", "<span class='good'>Kerberos OK</span>", "Növbəti: Ranger", "---", "<span class='good'>Təsdiqləndi</span>"]
+          ["Kənar Haker", "<span class='bad'>401 BLOK</span>", "<span class='bad'>Saxta JWT Rədd Edildi</span>", "<span class='ok'>QORUNDU</span>"],
+          ["Daxili Analitik", "Kerberos OK", "Növbəti: Apache Ranger", "<span class='mask'>Yoxlanılır</span>"]
         ],
-        shield: "<b>Kerberos & JWT Mexanizmi:</b> KDC (Key Distribution Center) tərəfindən verilmiş TGT bileti və RS256/HS256 imzalı JWT olmadan heç bir sorğu Data Lake qapısından keçə bilmir.",
-        crypto: "<b>Token Yoxlanışı:</b> <code>hmac.compare_digest(sig, expected)</code> xətası aşkarlandı — 1,420 kənar hücum sorğusu bloklandı.",
-        logs: [
-          "<span style='color:#60A5FA'>[AUTH] Kerberos KDC & JWT Gateway aktivləşdirildi</span>",
-          "<span style='color:#F87171'>[401 BLOCK] IP 185.22.x.x -> Invalid JWT Signature (2.4 ms)</span>",
-          "<span style='color:#F87171'>[401 BLOCK] Expired Kerberos TGT ticket rejected</span>",
-          "<span style='color:#34D399'>[200 AUTH] Daxili 'analyst_01' Kerberos bileti təsdiqləndi</span>"
-        ]
+        explain: "<b>Nə baş verir?</b> Mavi 1-ci Qalxan yandı! Kənar hakerin qırmızı paketi 1-ci qalxana çırpılıb geri sıçrayır."
       },
       3: {
-        bannerCls: "banner",
-        banner: "<b>Pərdə 3 — 2-ci Qalxan (Apache Ranger RBAC & Dynamic Data Masking):</b> Daxili <code>Data Analyst</code> üçün kart nömrələri avtomatik maskalanır (<code>****-****-****-4589</code>), <code>Guest</code> sorğusu isə <b>403 Denied</b> ilə Audit Log-a yazılır!",
-        dot: "dot",
-        auth: "AKTİV (200)", authCls: "kpi-val", authSub: "Kerberos TGT təsdiqləndi",
-        authz: "RANGER RBAC", authCls: "kpi-val", authSub: "Dynamic Masking + 403 Policy",
-        enc: "TLS 1.3 AKTİV", encCls: "kpi-val", encSub: "Növbəti: Disk şifrələməsi",
-        risk: "MİNİMAL (5%)", riskCls: "kpi-val", riskSub: "Daxili sui-istifadə bloklandı",
-        tblMode: "Data Analyst Görünüşü (Maskalanmış)",
+        cardCls: "story-card amber",
+        title: "Pərdə 3 — 2-ci Qalxan: Apache Ranger Daxili Məlumatları Maskalayır",
+        desc: "Daxili 'Data Analyst' öz səlahiyyətini aşaraq tam kart nömrələrini oxumaq istəyir. Apache Ranger RBAC siyasəti həssas sahələri avtomatik gizlədir (****-****-****-4589), 'Guest' sorğusunu isə 403 Denied ilə Audit Log-a yazır.",
+        tblMode: "Dynamic Data Masking Aktiv",
         rows: [
-          ["AZ-904812", "<span class='mask'>***K2M1</span>", "<span class='mask'>****-****-****-4589</span>", "48,250 ₼", "<span class='good'>206 Masked</span>"],
-          ["AZ-904813", "<span class='mask'>***L9R4</span>", "<span class='mask'>****-****-****-9104</span>", "12,900 ₼", "<span class='good'>206 Masked</span>"],
-          ["Guest User", "<span class='bad'>403 DENIED</span>", "<span class='bad'>403 DENIED</span>", "<span class='bad'>403 DENIED</span>", "<span class='bad'>Audit Log</span>"]
+          ["Data Analyst", "<span class='mask'>***K2M1</span>", "<span class='mask'>****-****-****-4589</span>", "<span class='ok'>206 Maskalı</span>"],
+          ["Guest", "<span class='bad'>403 DENIED</span>", "<span class='bad'>403 DENIED</span>", "<span class='bad'>Audit Log</span>"]
         ],
-        shield: "<b>Apache Ranger Siyasəti:</b> Rol əsaslı giriş (RBAC) sütun səviyyəsində işləyir. Analitik statistika apara bilir, lakin müştərinin real FİN və kart nömrəsini görə bilmir.",
-        crypto: "<b>Audit Log Qeydi:</b> <code>Guest</code> istifadəçisinin 385 icazəsiz sorğusu bloklanaraq SIEM sisteminə göndərildi.",
-        logs: [
-          "<span style='color:#34D399'>[RANGER] Policy #104: Data Analyst -> MASK_SHOW_LAST_4(card)</span>",
-          "<span style='color:#FBBF24'>[206 MASKED] analyst_01 oxudu: ****-****-****-4589</span>",
-          "<span style='color:#F87171'>[403 DENIED] Guest -> finance_lake.cards icazəsi rədd edildi</span>",
-          "<span style='color:#60A5FA'>[AUDIT] Bütün daxili sorğular Apache Ranger Audit Log-a yazıldı</span>"
-        ]
+        explain: "<b>Nə baş verir?</b> Sarı 2-ci Qalxan aktivdir. Analitik yalnız maskalanmış rəqəmləri görür, icazəsiz Guest isə dərhal rədd edilir."
       },
       4: {
-        bannerCls: "banner",
-        banner: "<b>Pərdə 4 — 3-cü Qalxan (AES-256-GCM Şifrələmə):</b> Hücumçu fiziki server diskindəki Parquet fayllarını oğurlasa belə, <b>AES-256-GCM</b> sayəsində məlumat 100% oxunmaz qalır. Performans itkisi cəmi <b>+3.2%</b>!",
-        dot: "dot",
-        auth: "KERBEROS+JWT", authCls: "kpi-val", authSub: "100% kənar hücum bloklandı",
-        authz: "RANGER RBAC", authCls: "kpi-val", authSub: "Sütun maskalaması + Audit",
-        enc: "AES-256-GCM", encCls: "kpi-val", encSub: "4.65 GB/s (+3.2% minimal yük)",
-        risk: "0.00% (TAM)", riskCls: "kpi-val", riskSub: "Zero-Trust Müdafiəsi Tamamlandı",
-        tblMode: "Diskdə Saxlanılan Şifrəli Bloklar (AES-256-GCM)",
+        cardCls: "story-card",
+        title: "Pərdə 4 — 3-cü Qalxan: Disk Oğurlansa Belə AES-256-GCM Məlumatı Qoruyur!",
+        desc: "Fərz edək ki, hücumçu birbaşa server diskindəki faylları oğurlayıb. Bütün fayllar AES-256-GCM ilə şifrələndiyi üçün disk 100% oxunmaz qalır, sistemin performans itkisi isə cəmi +3.2%-dir!",
+        tblMode: "AES-256-GCM Şifrəli Bloklar",
         rows: [
-          ["Blok #001", "0x9f8a4c21...", "0x7b3e19d0...", "AuthTag OK", "<span class='good'>ŞİFRƏLİ</span>"],
-          ["Blok #002", "0x3c11e8a4...", "0x5d90a2f7...", "AuthTag OK", "<span class='good'>ŞİFRƏLİ</span>"],
-          ["Oğurlanan Disk", "<span class='good'>OXUNMAZ</span>", "<span class='good'>OXUNMAZ</span>", "KMS Açar Yoxdur", "<span class='good'>0% SIZMA</span>"]
+          ["Disk Faylı", "<span class='ok'>0x9f8a4c21...</span>", "<span class='ok'>0x7b3e19d0...</span>", "<span class='ok'>OXUNMAZ</span>"],
+          ["Performans", "4.65 GB/s", "Cəmi +3.2% yük", "<span class='ok'>0% SIZMA</span>"]
         ],
-        shield: "<b>AES-256-GCM + KMS:</b> Hər məlumat bloku 256-bit açar və GCM autentifikasiya teqi ilə şifrələnir. Açarlar ayrıca Hardware Security Module (KMS) daxilində qorunur.",
-        crypto: "<b>Şifrəli Çıxış Nümunəsi:</b> <code>ciphertext = 9f8a4c21b7e04d... | tag = a19c8e... | overhead = +3.2%</code>",
-        logs: [
-          "<span style='color:#34D399'>[CRYPTO] HDFS/S3 TDE aktivdir: AES-256-GCM + KMS Key Rotation</span>",
-          "<span style='color:#60A5FA'>[BENCHMARK] Oxuma sürəti: 4.65 GB/s (cəmi +3.2% CPU yükü)</span>",
-          "<span style='color:#34D399'>[TEST] Oğurlanmış disk imici yoxlanıldı -> 0% oxunaqlıq</span>",
-          "<span style='color:#34D399'>[ZERO-TRUST] Mərkəzi Maliyyə Data Lake 3 qalxanla tam qorunur!</span>"
-        ]
+        explain: "<b>Yekun Nəticə:</b> 3 qatlı Zero-Trust müdafiəsi (Kerberos/JWT + Apache Ranger + AES-256-GCM) Maliyyə Data Lake-i tam təhlükəsiz edir."
       }
     };
 
+    function drawCanvas() {
+      const c = document.getElementById("secCanvas");
+      const ctx = c.getContext("2d");
+      const w = c.width, h = c.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Draw Data Lake on right
+      drawBox(ctx, 635, 70, 125, 150, currentAct === 1 ? "#EF4444" : "#10B981", "Maliyyə", "Data Lake", currentAct === 1 ? "RISK!" : "QORUNUR");
+
+      // Draw 3 Shields
+      const s1Col = currentAct >= 2 ? "#3B82F6" : "#334155";
+      const s2Col = currentAct >= 3 ? "#F59E0B" : "#334155";
+      const s3Col = currentAct >= 4 ? "#10B981" : "#334155";
+      drawBox(ctx, 210, 50, 110, 190, s1Col, "Qalxan 1", "Kerberos/JWT", currentAct >= 2 ? "AKTİV" : "SÖNÜLÜ");
+      drawBox(ctx, 355, 50, 110, 190, s2Col, "Qalxan 2", "Ranger RBAC", currentAct >= 3 ? "MASKALAYIR" : "SÖNÜLÜ");
+      drawBox(ctx, 500, 50, 110, 190, s3Col, "Qalxan 3", "AES-256-GCM", currentAct >= 4 ? "ŞİFRƏLİ" : "SÖNÜLÜ");
+
+      // Attacker on left
+      drawBox(ctx, 20, 90, 125, 110, "#EF4444", "Kiberhücum", "Haker / Disk", "HƏDƏF");
+
+      // Animated attack packet
+      atkX += 3.2;
+      const limitX = currentAct === 1 ? 635 : (currentAct === 2 ? 205 : (currentAct === 3 ? 350 : 495));
+      if (atkX > limitX) atkX = 145;
+
+      ctx.beginPath(); ctx.arc(atkX, 145, 9, 0, Math.PI * 2);
+      ctx.fillStyle = currentAct === 1 ? "#EF4444" : "#F59E0B"; ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.font = "bold 10px Segoe UI"; ctx.textAlign = "center";
+      ctx.fillText(currentAct === 1 ? "SIZIR" : "BLOK", atkX, 128);
+
+      requestAnimationFrame(drawCanvas);
+    }
+
+    function drawBox(ctx, x, y, w, h, col, t1, t2, t3) {
+      ctx.fillStyle = "#111827"; ctx.strokeStyle = col; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.roundRect(x, y, w, h, 10); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#F8FAFC"; ctx.font = "bold 13px Segoe UI"; ctx.textAlign = "center";
+      ctx.fillText(t1, x + w/2, y + h*0.35);
+      ctx.fillStyle = "#94A3B8"; ctx.font = "11.5px Segoe UI";
+      ctx.fillText(t2, x + w/2, y + h*0.58);
+      ctx.fillStyle = col; ctx.font = "bold 11.5px Segoe UI";
+      ctx.fillText(t3, x + w/2, y + h*0.80);
+    }
+
     function setAct(n) {
-      const d = ACTS[n] || ACTS[4];
-      [1,2,3,4].forEach(i => document.getElementById("b"+i).classList.toggle("active", i === n));
-      const bn = document.getElementById("banner"); bn.className = d.bannerCls; bn.innerHTML = d.banner;
-      document.getElementById("dot").className = d.dot;
-
-      const setK = (id, val, cls, subId, sub) => {
-        const el = document.getElementById(id); el.textContent = val; el.className = cls;
-        document.getElementById(subId).textContent = sub;
-      };
-      setK("kAuth", d.auth, d.authCls, "kAuthSub", d.authSub);
-      setK("kAuthz", d.authz, d.authzCls, "kAuthzSub", d.authzSub);
-      setK("kEnc", d.enc, d.encCls, "kEncSub", d.encSub);
-      setK("kRisk", d.risk, d.riskCls, "kRiskSub", d.riskSub);
-
+      currentAct = n; atkX = 145;
+      const d = ACTS[n] || ACTS[1];
+      [1,2,3,4].forEach(i => document.getElementById("s"+i).classList.toggle("active", i === n));
+      document.getElementById("storyCard").className = d.cardCls;
+      document.getElementById("storyTitle").textContent = d.title;
+      document.getElementById("storyDesc").textContent = d.desc;
       document.getElementById("tblMode").textContent = d.tblMode;
       document.getElementById("tblBody").innerHTML = d.rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("");
-      document.getElementById("shieldInfo").innerHTML = d.shield;
-      document.getElementById("cryptoPreview").innerHTML = d.crypto;
-      document.getElementById("logBox").innerHTML = d.logs.map(l => `<div>${l}</div>`).join("");
+      document.getElementById("explainBox").innerHTML = d.explain;
+    }
+
+    function nextAct() { setAct(currentAct >= 4 ? 1 : currentAct + 1); }
+
+    function togglePlay() {
+      const btn = document.getElementById("playBtn");
+      if (autoTimer) {
+        clearInterval(autoTimer); autoTimer = null;
+        btn.textContent = "▶ Hekayəni Avtomatik Oynat";
+      } else {
+        btn.textContent = "⏸ Dayandır";
+        autoTimer = setInterval(nextAct, 4500);
+      }
     }
 
     const p = new URLSearchParams(window.location.search);
-    setAct(parseInt(p.get("act") || "4", 10));
+    setAct(parseInt(p.get("act") || "1", 10));
+    drawCanvas();
   </script>
 </body>
 </html>
